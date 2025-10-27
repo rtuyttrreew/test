@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>肾小球滤过率监测工具 - 慢性肾脏病早期筛查</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            color: #333;
+        }
+        h1 {
+            color: #2c3e50;
+            text-align: center;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        input, select {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+        button {
+            background-color: #3498db;
+            color: white;
+            padding: 10px 15px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            width: 100%;
+        }
+        button:hover {
+            background-color: #2980b9;
+        }
+        .result {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 4px;
+            background-color: #f8f9fa;
+            display: none;
+        }
+        .risk-high {
+            background-color: #f8d7da;
+            border-left: 5px solid #dc3545;
+        }
+        .risk-medium {
+            background-color: #fff3cd;
+            border-left: 5px solid #ffc107;
+        }
+        .risk-low {
+            background-color: #d4edda;
+            border-left: 5px solid #28a745;
+        }
+        .examples {
+            margin-top: 30px;
+        }
+        .example-btn {
+            background-color: #6c757d;
+            margin-bottom: 5px;
+        }
+        .example-btn:hover {
+            background-color: #5a6268;
+        }
+    </style>
+</head>
+<body>
+    <h1>肾小球滤过率监测工具</h1>
+    <h2>慢性肾脏病早期筛查(二级预防)</h2>
+    
+    <div class="form-group">
+        <label for="age">年龄(岁):</label>
+        <input type="number" id="age" min="18" max="120" required>
+    </div>
+    
+    <div class="form-group">
+        <label for="gender">性别:</label>
+        <select id="gender" required>
+            <option value="">请选择</option>
+            <option value="female">女性</option>
+            <option value="male">男性</option>
+        </select>
+    </div>
+    
+    <div class="form-group">
+        <label for="scr">血清肌酐(μmol/L):</label>
+        <input type="number" id="scr" min="20" max="2000" step="0.1" required>
+    </div>
+    
+    <div class="form-group">
+        <label for="race">种族:</label>
+        <select id="race" required>
+            <option value="">请选择</option>
+            <option value="non-black">非黑人</option>
+            <option value="black">黑人</option>
+        </select>
+    </div>
+    
+    <button id="calculate">计算eGFR</button>
+    
+    <div id="result" class="result">
+        <h3>计算结果</h3>
+        <p>估算的肾小球滤过率(eGFR): <span id="egfr-value"></span> mL/min/1.73m²</p >
+        <p>慢性肾脏病(CKD)分期: <span id="ckd-stage"></span></p >
+        <p>建议: <span id="recommendation"></span></p >
+    </div>
+    
+    <div class="examples">
+        <h3>示例数据</h3>
+        <p>点击以下按钮自动填充示例数据:</p >
+        <button class="example-btn" onclick="fillExample(1)">示例1: 45岁非黑人女性, Scr 70 μmol/L</button>
+        <button class="example-btn" onclick="fillExample(2)">示例2: 60岁黑人男性, Scr 90 μmol/L</button>
+        <button class="example-btn" onclick="fillExample(3)">示例3: 30岁非黑人男性, Scr 50 μmol/L</button>
+        <button class="example-btn" onclick="fillExample(4)">示例4: 70岁黑人女性, Scr 120 μmol/L</button>
+        <button class="example-btn" onclick="fillExample(5)">示例5: 55岁非黑人男性, Scr 150 μmol/L</button>
+        <button class="example-btn" onclick="fillExample(6)">示例6: 25岁非黑人女性, Scr 60 μmol/L</button>
+        <button class="example-btn" onclick="fillExample(7)">示例7: 80岁黑人男性, Scr 200 μmol/L</button>
+        <button class="example-btn" onclick="fillExample(8)">示例8: 40岁非黑人女性, Scr 80 μmol/L</button>
+        <button class="example-btn" onclick="fillExample(9)">示例9: 65岁非黑人男性, Scr 130 μmol/L</button>
+        <button class="example-btn" onclick="fillExample(10)">示例10: 50岁黑人女性, Scr 100 μmol/L</button>
+        <button class="example-btn" onclick="fillExample(11)">示例11: 35岁非黑人男性, Scr 55 μmol/L</button>
+        <button class="example-btn" onclick="fillExample(12)">示例12: 75岁黑人女性, Scr 180 μmol/L</button>
+        <button class="example-btn" onclick="fillExample(13)">示例13: 28岁非黑人女性, Scr 65 μmol/L</button>
+        <button class="example-btn" onclick="fillExample(14)">示例14: 62岁黑人男性, Scr 110 μmol/L</button>
+        <button class="example-btn" onclick="fillExample(15)">示例15: 48岁非黑人男性, Scr 140 μmol/L</button>
+        <button class="example-btn" onclick="fillExample(16)">示例16: 58岁黑人女性, Scr 95 μmol/L</button>
+        <button class="example-btn" onclick="fillExample(17)">示例17: 32岁非黑人女性, Scr 75 μmol/L</button>
+        <button class="example-btn" onclick="fillExample(18)">示例18: 68岁非黑人男性, Scr 160 μmol/L</button>
+        <button class="example-btn" onclick="fillExample(19)">示例19: 42岁黑人男性, Scr 85 μmol/L</button>
+        <button class="example-btn" onclick="fillExample(20)">示例20: 52岁非黑人女性, Scr 115 μmol/L</button>
+    </div>
+
+    <script>
+        document.getElementById('calculate').addEventListener('click', calculateGFR);
+        
+        function calculateGFR() {
+            // 获取输入值
+            const age = parseFloat(document.getElementById('age').value);
+            const gender = document.getElementById('gender').value;
+            const scr = parseFloat(document.getElementById('scr').value);
+            const race = document.getElementById('race').value;
+            
+            // 验证输入
+            if (isNaN(age) || isNaN(scr) || !gender || !race) {
+                alert('请填写所有必填字段');
+                return;
+            }
+            
+            // 计算eGFR (CKD-EPI公式)
+            let k, a;
+            if (gender === 'female') {
+                k = 0.7;
+                a = -0.329;
+            } else {
+                k = 0.9;
+                a = -0.411;
+            }
+            
+            // 将μmol/L转换为mg/dL
+            const scrMgdl = scr / 88.4;
+            
+            let egfr;
+            if (scrMgdl <= k) {
+                egfr = 142 * Math.pow(Math.min(scrMgdl / k, 1), a) * Math.pow(Math.max(scrMgdl / k, 1), -1.209) * Math.pow(0.993, age);
+            } else {
+                egfr = 142 * Math.pow(scrMgdl / k, -1.209) * Math.pow(0.993, age);
+            }
+            
+            // 种族调整
+            if (race === 'black') {
+                egfr *= 1.159;
+            }
+            
+            // 四舍五入到小数点后1位
+            egfr = Math.round(egfr * 10) / 10;
+            
+            // 确定CKD分期
+            let stage, recommendation, riskClass;
+            if (egfr >= 90) {
+                stage = "G1 (正常或高)";
+                recommendation = "肾功能正常。建议保持健康生活方式，定期监测血压和肾功能。";
+                riskClass = "risk-low";
+            } else if (egfr >= 60) {
+                stage = "G2 (轻度下降)";
+                recommendation = "肾功能轻度下降。建议评估肾脏疾病风险因素，3-12个月后复查。";
+                riskClass = "risk-low";
+            } else if (egfr >= 45) {
+                stage = "G3a (轻中度下降)";
+                recommendation = "肾功能轻中度下降。建议评估病因，每3-6个月监测肾功能。";
+                riskClass = "risk-medium";
+            } else if (egfr >= 30) {
+                stage = "G3b (中重度下降)";
+                recommendation = "肾功能中重度下降。建议肾脏专科评估，每3个月监测肾功能。";
+                riskClass = "risk-medium";
+            } else if (egfr >= 15) {
+                stage = "G4 (重度下降)";
+                recommendation = "肾功能重度下降。需要肾脏专科治疗，准备肾脏替代治疗。";
+                riskClass = "risk-high";
+            } else {
+                stage = "G5 (肾衰竭)";
+                recommendation = "肾衰竭。需要肾脏替代治疗(透析或移植)。";
+                riskClass = "risk-high";
+            }
+            
+            // 显示结果
+            const resultDiv = document.getElementById('result');
+            document.getElementById('egfr-value').textContent = egfr;
+            document.getElementById('ckd-stage').textContent = stage;
+            document.getElementById('recommendation').textContent = recommendation;
+            
+            // 设置风险等级样式
+            resultDiv.className = 'result ' + riskClass;
+            resultDiv.style.display = 'block';
+        }
+        
+        function fillExample(exampleNum) {
+            const examples = [
+                { age: 45, gender: 'female', scr: 70, race: 'non-black' },   // 示例1
+                { age: 60, gender: 'male', scr: 90, race: 'black' },        // 示例2
+                { age: 30, gender: 'male', scr: 50, race: 'non-black' },    // 示例3
+                { age: 70, gender: 'female', scr: 120, race: 'black' },     // 示例4
+                { age: 55, gender: 'male', scr: 150, race: 'non-black' },  // 示例5
+                { age: 25, gender: 'female', scr: 60, race: 'non-black' }, // 示例6
+                { age: 80, gender: 'male', scr: 200, race: 'black' },      // 示例7
+                { age: 40, gender: 'female', scr: 80, race: 'non-black' }, // 示例8
+                { age: 65, gender: 'male', scr: 130, race: 'non-black' },  // 示例9
+                { age: 50, gender: 'female', scr: 100, race: 'black' },    // 示例10
+                { age: 35, gender: 'male', scr: 55, race: 'non-black' },   // 示例11
+                { age: 75, gender: 'female', scr: 180, race: 'black' },    // 示例12
+                { age: 28, gender: 'female', scr: 65, race: 'non-black' }, // 示例13
+                { age: 62, gender: 'male', scr: 110, race: 'black' },      // 示例14
+                { age: 48, gender: 'male', scr: 140, race: 'non-black' },  // 示例15
+                { age: 58, gender: 'female', scr: 95, race: 'black' },     // 示例16
+                { age: 32, gender: 'female', scr: 75, race: 'non-black' }, // 示例17
+                { age: 68, gender: 'male', scr: 160, race: 'non-black' },  // 示例18
+                { age: 42, gender: 'male', scr: 85, race: 'black' },       // 示例19
+                { age: 52, gender: 'female', scr: 115, race: 'non-black' } // 示例20
+            ];
+            
+            const example = examples[exampleNum - 1];
+            document.getElementById('age').value = example.age;
+            document.getElementById('gender').value = example.gender;
+            document.getElementById('scr').value = example.scr;
+            document.getElementById('race').value = example.race;
+            
+            // 自动计算
+            calculateGFR();
+        }
+    </script>
+</body>
+</html>
